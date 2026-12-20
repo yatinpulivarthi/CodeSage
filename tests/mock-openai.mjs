@@ -2,6 +2,7 @@ import { createServer } from "node:http";
 
 createServer((request, response) => {
   if (request.url === "/health") { response.writeHead(200); response.end("ok"); return; }
+  if (request.method === "POST" && request.url === "/redis") { request.resume(); request.on("end", () => { response.writeHead(200, { "Content-Type": "application/json" }); response.end(JSON.stringify({ result: [1, 60] })); }); return; }
   if (request.method !== "POST" || request.url !== "/v1/responses") { response.writeHead(404); response.end(); return; }
   let body = "";
   request.on("data", (chunk) => { body += chunk; });
