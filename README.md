@@ -37,13 +37,32 @@ Requirements: Node.js 20.9 or newer (Node.js 22 recommended) and an OpenAI API k
 npm ci
 ```
 
-Copy `.env.example` to `.env.local` and set `OPENAI_API_KEY`. Alternatively, enter a key in the application's Settings panel. Start the development server:
+Copy `.env.example` to `.env.local` and configure the variables below. You can alternatively enter your OpenAI key in the application's Settings panel.
+
+| Variable | Purpose |
+| --- | --- |
+| `CODESAGE_ACCESS_PASSWORD` | Shared access password, at least 20 characters. Use a randomly generated secret. |
+| `UPSTASH_REDIS_REST_URL` | HTTPS REST URL for an Upstash Redis database. |
+| `UPSTASH_REDIS_REST_TOKEN` | Database REST token with write permission. |
+| `OPENAI_API_KEY` | Server-side OpenAI API key (optional if users supply their own). |
+| `OPENAI_MODEL` | Optional model override. |
+
+Start the development server:
 
 ```bash
 npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000), select a language, and choose an analysis action. An optional `OPENAI_MODEL` environment variable overrides the default model.
+
+## Deploy on Vercel
+
+1. Create an Upstash Redis database and copy its REST URL and write-capable REST token from the console.
+2. Import this GitHub repository into Vercel as a Next.js project.
+3. Configure `CODESAGE_ACCESS_PASSWORD`, `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, and (if using a server-funded key) `OPENAI_API_KEY` in the Vercel project's environment settings. Apply them to each environment you intend to use, then deploy or redeploy.
+4. Visit the HTTPS deployment, sign in, and try an analysis. Keep the password and service tokens private; do not commit them or share them in screenshots.
+
+The access password protects the workspace for a small, trusted audience; it is not individual user authentication. Session cookies expire after eight hours. Signing out clears the current browser's cookie; rotate the password to invalidate all existing sessions. Login is limited to eight attempts per minute globally, and analyses to 20 per ten minutes globally. These shared limits apply across server instances and may temporarily block other users when exhausted. If Redis is unavailable or settings are missing, requests fail closed. Configure provider spending limits as an additional safeguard.
 
 ## Quality checks
 

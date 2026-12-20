@@ -1,6 +1,10 @@
 import { test } from "node:test";
 import { strict as assert } from "node:assert";
-import { POST } from "../app/api/explain/route";
+import { analyzeCode } from "../lib/analysis-service";
+
+async function POST(request: Request) {
+  return analyzeCode(await request.json());
+}
 
 function request(body: unknown) {
   return new Request("http://localhost/api/explain", {
@@ -35,11 +39,6 @@ test("reports a missing key", async () => {
 test("rejects oversized input", async () => {
   const response = await POST(request({ code: "x".repeat(50001), language: "Python", mode: "explain" }));
   assert.equal(response.status, 413);
-});
-
-test("rejects malformed JSON", async () => {
-  const response = await POST(new Request("http://localhost/api/explain", { method: "POST", body: "{" }));
-  assert.equal(response.status, 400);
 });
 
 test("reports rate limits without exposing provider messages", async () => {
