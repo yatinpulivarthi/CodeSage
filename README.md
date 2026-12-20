@@ -82,4 +82,3 @@ See [MVP.md](MVP.md) for the scope and API contract.
 ## License
 
 [MIT](LICENSE)
-

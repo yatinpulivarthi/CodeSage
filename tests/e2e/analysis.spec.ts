@@ -1,0 +1,24 @@
+import { expect, test } from "@playwright/test";
+
+test("analyzes code, shows results and restores history", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Explain Code" }).click();
+  await expect(page.getByText("Sorts values using QuickSort.")).toBeVisible();
+  await expect(page.getByText("Defines the sorting function.")).toBeVisible();
+  await page.getByRole("button", { name: "Complexity", exact: true }).click();
+  await expect(page.getByText("O(n log n)")).toBeVisible();
+  await page.getByRole("button", { name: "Refactor", exact: true }).last().click();
+  await expect(page.getByText("Uses a numeric comparator.")).toBeVisible();
+  await page.reload();
+  await expect(page.getByLabel("Analysis history")).toContainText("History (1)");
+  await page.getByLabel("Analysis history").selectOption({ index: 1 });
+  await page.getByRole("button", { name: "Explanation", exact: true }).click();
+  await expect(page.getByText("Sorts values using QuickSort.")).toBeVisible();
+});
+
+test("shows an error for empty code", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Clear", exact: true }).click();
+  await page.getByRole("button", { name: "Explain Code" }).click();
+  await expect(page.getByText("Enter code before requesting an analysis.")).toBeVisible();
+});
