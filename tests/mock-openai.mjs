@@ -10,7 +10,7 @@ createServer((request, response) => {
     try {
       const input = JSON.parse(body);
       const userText = input.input[1].content[0].text;
-      if (!userText.includes("function quickSort") || !userText.includes("Mode: explain")) throw new Error("Unexpected input");
+      if (request.headers.authorization !== "Bearer test-user-key" || !userText.includes("function quickSort") || !userText.includes("Mode: explain")) throw new Error("Unexpected input");
       response.writeHead(200, { "Content-Type": "application/json" });
       response.end(JSON.stringify({ output_text: JSON.stringify({ summary: "Sorts values using QuickSort.", lineByLine: [{ lines: "1-2", explanation: "Defines the sorting function." }], timeComplexity: "O(n log n)", spaceComplexity: "O(n)", complexityReasoning: "Partitions the input recursively.", refactoredCode: "function sorted(values) { return [...values].sort((a, b) => a - b); }", refactorNotes: ["Uses a numeric comparator."] }) }));
     } catch {

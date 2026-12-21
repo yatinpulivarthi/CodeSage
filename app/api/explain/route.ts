@@ -4,7 +4,7 @@ import { authenticated, isConfigured, limited, readJson, sameOrigin } from "../.
 export async function POST(request: Request): Promise<Response> {
   if (!sameOrigin(request)) return Response.json({ error: "Invalid request origin." }, { status: 403 });
   if (!isConfigured()) return Response.json({ error: "Authentication is not configured on the server." }, { status: 503 });
-  if (!authenticated(request)) return Response.json({ error: "Sign in before requesting an analysis." }, { status: 401 });
+  if (!authenticated(request)) return Response.json({ error: "Sign in before requesting an analysis.", code: "AUTH_REQUIRED" }, { status: 401 });
   const limit = await limited("analysis");
   if (limit) return limit;
   let body: unknown;

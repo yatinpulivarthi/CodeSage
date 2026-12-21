@@ -25,14 +25,15 @@ test("rejects invalid mode", async () => {
   assert.equal(response.status, 400);
 });
 
-test("reports a missing key", async () => {
+test("requires the user's key even when the server has a key", async () => {
   const previous = process.env.OPENAI_API_KEY;
-  delete process.env.OPENAI_API_KEY;
+  process.env.OPENAI_API_KEY = "owner-key-not-for-use";
   try {
     const response = await POST(request({ code: "print(1)", language: "Python", mode: "explain" }));
-    assert.equal(response.status, 401);
+    assert.equal(response.status, 400);
+    assert.match((await response.json()).error, /your own OpenAI API key/);
   } finally {
-    if (previous !== undefined) process.env.OPENAI_API_KEY = previous;
+    if (previous !== undefined) process.env.OPENAI_API_KEY = previous; else delete process.env.OPENAI_API_KEY;
   }
 });
 
