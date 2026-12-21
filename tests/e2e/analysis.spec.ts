@@ -4,6 +4,10 @@ test("analyzes code, shows results and restores history", async ({ page }) => {
   await page.goto("/");
   await page.getByLabel("Access password").fill("a-strong-example-password-for-tests");
   await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByText("Use your own OpenAI API key in Settings.", { exact: false })).toBeVisible();
+  await page.getByRole("button", { name: "Settings" }).click();
+  await page.getByLabel("OpenAI API key").fill("test-user-key");
+  await page.getByRole("button", { name: "Save key" }).click();
   await page.getByRole("button", { name: "Explain Code" }).click();
   await expect(page.getByText("Sorts values using QuickSort.")).toBeVisible();
   await expect(page.getByText("Defines the sorting function.")).toBeVisible();

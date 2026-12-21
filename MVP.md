@@ -6,7 +6,7 @@ CodeSage helps developers understand unfamiliar code by producing structured exp
 
 1. As a developer, I can enter code and select its language.
 2. I can request an explanation, complexity analysis, or refactor and see the result.
-3. I can supply an OpenAI key locally or use a server-configured key.
+3. I can supply my own OpenAI API key and see that my account pays for usage.
 4. I can revisit my last five analyses in this browser.
 5. I can copy code or download my analysis as Markdown.
 
@@ -16,7 +16,7 @@ Accounts, shared workspaces, hosted history, other AI providers, execution of us
 
 ## Stack and contract
 
-Next.js App Router, TypeScript, Tailwind CSS, Monaco, and OpenAI Responses API. Browser localStorage holds optional user key and history. Node's built-in test runner exercises the HTTP contract. The API accepts POST `/api/explain` with `{code, language, mode, userApiKey?}`, where mode is `explain`, `complexity`, or `refactor`; it returns `{summary, lineByLine: [{lines, explanation}], timeComplexity, spaceComplexity, complexityReasoning, refactoredCode, refactorNotes}` or `{error}` with a non-2xx status. The server key is `OPENAI_API_KEY` and the optional model override is `OPENAI_MODEL`.
+Next.js App Router, TypeScript, Tailwind CSS, Monaco, and OpenAI Responses API. Browser localStorage holds the user's key and history. Node's built-in test runner exercises the HTTP contract. The API accepts POST `/api/explain` with `{code, language, mode, userApiKey}`, where mode is `explain`, `complexity`, or `refactor`; it returns `{summary, lineByLine: [{lines, explanation}], timeComplexity, spaceComplexity, complexityReasoning, refactoredCode, refactorNotes}` or `{error}` with a non-2xx status. A user's key is required; the optional model override is `OPENAI_MODEL`.
 
 ## Repository layout
 
@@ -33,4 +33,4 @@ Next.js App Router, TypeScript, Tailwind CSS, Monaco, and OpenAI Responses API. 
 
 ## Trade-offs
 
-The MVP uses browser storage rather than accounts or a database. A personal key stored there is accessible to scripts running on the same origin; use a server key when appropriate. AI output is advisory and requires review. Rate limits are reported from the provider; there is no automatic retry. The service uses a configurable hosted model rather than a local model.
+The MVP uses browser storage and shared-password access rather than individual accounts. A personal key stored there is accessible to scripts running on the same origin and is sent to the server for each analysis. AI output is advisory and requires review. Rate limits are reported from the provider; there is no automatic retry. The service uses a configurable hosted model rather than a local model.

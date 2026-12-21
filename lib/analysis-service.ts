@@ -43,8 +43,9 @@ export async function analyzeCode(body: AnalysisRequest) {
     if (code.length > 50_000) return Response.json({ error: "Code is too long. Limit requests to 50,000 characters." }, { status: 413 });
     if (!(["explain", "complexity", "refactor"] as string[]).includes(mode)) return Response.json({ error: "Invalid analysis mode." }, { status: 400 });
 
-    const apiKey = userApiKey || process.env.OPENAI_API_KEY;
-    if (!apiKey) return Response.json({ error: "Add an API key in Settings, or configure OPENAI_API_KEY on the server." }, { status: 401 });
+    // Each request must use the caller's own key, even if the host has a key configured.
+    const apiKey = userApiKey;
+    if (!apiKey) return Response.json({ error: "Add your own OpenAI API key in Settings before analyzing code." }, { status: 400 });
 
     const systemPrompt = `You are CodeSage, a precise senior software engineer. Analyze the supplied ${language} code for the requested mode: ${mode}. Return only JSON that strictly conforms to the supplied schema. Do not wrap JSON in Markdown fences or add commentary outside JSON. Always populate every field. For fields outside the requested mode, supply concise useful values rather than omitting them. Preserve the input language in refactoredCode.`;
     // Tests use a local provider so the complete request path can run without credentials.
